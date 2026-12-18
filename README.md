@@ -177,6 +177,8 @@ flowchart LR
 │                    LiquidMotion / MainScreen
 ├─ src/main/java/com/miyoshi/editor/highlight/   LuaLexer / LuaType / CharSeqReader
 ├─ src/main/resources/api_docs/gg_api.json       GG/AGG 接口用法与入参规则（纯文档数据，152 项）
+├─ src/main/resources/icons/app.png | app.ico     应用图标（窗口 / 任务栏 / exe）
+├─ tools/make_icon.ps1                            图标生成脚本（改配色或字形后重跑即可）
 ├─ docs/ARCHITECTURE.md                          架构与实现细节
 ├─ .github/workflows/build.yml                   Windows CI 构建与打包
 ├─ build.gradle / settings.gradle / gradle.properties

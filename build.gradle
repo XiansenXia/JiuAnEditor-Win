@@ -110,6 +110,8 @@ tasks.register('dist') {
         }
         delete(destApp)
         destDir.mkdirs()
+        // 应用图标（exe 图标 / 任务栏图标）：多尺寸 ICO，由 src/main/resources/icons/app.png 生成
+        def appIcon = file('src/main/resources/icons/app.ico')
         exec {
             commandLine jpackage.absolutePath,
                     '--type', 'app-image',
@@ -119,6 +121,7 @@ tasks.register('dist') {
                     '--main-jar', 'JiuanEditor-all.jar',
                     '--main-class', 'com.miyoshi.editor.MainKt',
                     '--runtime-image', runtimeDir.absolutePath,
+                    '--icon', appIcon.absolutePath,
                     '--java-options', '-Dfile.encoding=UTF-8',
                     '--dest', destDir.absolutePath
         }
@@ -137,6 +140,10 @@ compose.desktop {
             packageVersion = '0.5.120'
             description = '久安编辑器 Windows 版'
             vendor = 'Miyoshi'
+            // 安装包 / 应用镜像统一使用这张图标（exe 与任务栏）
+            windows {
+                iconFile.set(project.file('src/main/resources/icons/app.ico'))
+            }
             // windows { ... } 留给需要打安装包时再启用
         }
     }

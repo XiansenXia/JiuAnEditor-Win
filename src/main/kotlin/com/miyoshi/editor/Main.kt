@@ -2,6 +2,7 @@ package com.miyoshi.editor
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
@@ -40,10 +41,13 @@ fun main() {
         }
         // 去掉系统白色标题栏：使用无边框窗口 + 编辑器内置的窗口控制按钮；保留四边拖拽缩放
         // transparent = true 让窗口透明，配合编辑器根容器 16dp 圆角裁剪实现四角 R 角弧
+        // 图标：任务栏 / Alt+Tab / 无边框窗口都用这张（资源来自 src/main/resources/icons/app.png）
+        val windowIcon = runCatching { painterResource("icons/app.png") }.getOrNull()
         Window(
             onCloseRequest = closeApp,
             state = windowState,
             title = title,
+            icon = windowIcon,
             transparent = true,
             decoration = WindowDecoration.Undecorated()
         ) {
