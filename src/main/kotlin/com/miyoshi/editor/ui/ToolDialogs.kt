@@ -338,11 +338,42 @@ fun ApiDocDialog(app: AppState, palette: EditorPalette, onDismiss: () -> Unit) {
                         )
                     }
                     Spacer(Modifier.height(12.dp))
+                    val key = selected.name.removePrefix("gg.")
+                    val note = if (selected.builtin) ApiDocStore.notes[key] else null
                     Text(
-                        selected.desc.ifBlank { "（暂无说明）" },
+                        note?.desc?.takeIf { it.isNotBlank() } ?: selected.desc.ifBlank { "（暂无说明）" },
                         color = palette.onBackground, fontSize = 13.sp, lineHeight = 21.sp
                     )
-                    if (selected.builtin) {
+                    if (note != null && note.params.isNotBlank()) {
+                        Spacer(Modifier.height(12.dp))
+                        SectionTitle("参数", palette)
+                        Spacer(Modifier.height(4.dp))
+                        Text(note.params, color = palette.onBackground, fontSize = 12.sp, lineHeight = 20.sp)
+                    }
+                    if (note != null && note.returns.isNotBlank()) {
+                        Spacer(Modifier.height(12.dp))
+                        SectionTitle("返回", palette)
+                        Spacer(Modifier.height(4.dp))
+                        Text(note.returns, color = palette.onBackground, fontSize = 12.sp, lineHeight = 20.sp)
+                    }
+                    if (note != null && note.example.isNotBlank()) {
+                        Spacer(Modifier.height(12.dp))
+                        SectionTitle("示例", palette)
+                        Spacer(Modifier.height(6.dp))
+                        Surface(
+                            color = palette.editorBackground,
+                            shape = RoundedCornerShape(9.dp),
+                            border = BorderStroke(1.dp, palette.hairlineSoft),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                note.example.trim(),
+                                color = palette.editorText, fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                                lineHeight = 19.sp, modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+                    if (selected.builtin && note == null) {
                         Spacer(Modifier.height(10.dp))
                         Text(
                             "本项目只收录接口名与调用写法；参数细节与行为说明请查阅 GameGuardian 官方文档。",

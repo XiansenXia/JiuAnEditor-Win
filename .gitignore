@@ -26,3 +26,5 @@ Thumbs.db
 
 # Local screenshots (not part of the source distribution)
 screenshots/
+# 本地专用资源（不随仓库分发）
+src/main/resources/api_docs/api_notes.json
