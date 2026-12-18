@@ -1,0 +1,31 @@
+name: 功能建议
+description: 提出新功能、交互或体验改进建议
+title: "[Feature] "
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 你希望在什么场景下使用这个功能？
+      placeholder: 例如：编写大型 Lua 脚本时，希望快速跳转到函数定义...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的行为
+      description: 你希望编辑器如何工作？可以给出参考软件或草图
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案 / 补充说明
+      description: 是否有其他实现思路，或需要特别注意的限制？
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已经搜索过已有 Issue，没有发现相同建议
+          required: true
