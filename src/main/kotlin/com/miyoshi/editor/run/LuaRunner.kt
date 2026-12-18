@@ -1,7 +1,7 @@
 package com.miyoshi.editor.run
 
-import com.miyoshi.editor.GgLuaApi
 import com.miyoshi.editor.LanguageRunner
+import com.miyoshi.editor.doc.ApiDocStore
 import org.luaj.vm2.Globals
 import org.luaj.vm2.LuaError
 import org.luaj.vm2.LuaTable
@@ -120,10 +120,13 @@ class LuaRunner : LanguageRunner {
         return g
     }
 
-    /** gg.* 全部注册成「会报错」的函数，报错信息直接说明需要 GameGuardian 环境 */
+    /**
+     * gg.* 全部注册成「会报错」的空实现，报错信息直接说明需要 GameGuardian 环境。
+     * 名字取自接口文档表（api_docs/gg_api.json），不涉及任何 GameGuardian 实现逻辑。
+     */
     private fun installGgStub(g: Globals) {
         val gg = LuaTable()
-        (GgLuaApi.FUNCTIONS.map { it.name } + GgLuaApi.CONSTANTS.map { it.name })
+        ApiDocStore.builtin.map { it.name }
             .distinct()
             .forEach { name ->
                 gg.set(name, object : VarArgFunction() {

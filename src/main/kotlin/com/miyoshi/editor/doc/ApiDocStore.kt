@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.miyoshi.editor.AppPaths
-import com.miyoshi.editor.GgLuaApi
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -16,7 +15,7 @@ const val GROUP_CUSTOM = "custom"
 
 /**
  * 一条 API 文档（移植自 Android 版 ApiDocStore）。
- *  - group = gg / agg → 内置，来自 [GgLuaApi]，不可编辑、不可删除
+ *  - group = gg / agg → 内置，来自资源文件 api_docs/gg_api.json，不可编辑、不可删除
  *  - group = custom  → 用户自建，可自由编辑、删除（存到 %APPDATA%\JiuanEditor\api_custom.json）
  */
 data class ApiDocEntry(
@@ -44,10 +43,19 @@ data class ApiDocNote(
     val example: String = ""
 )
 
-/** API 文档中心：内置 gg / agg 条目 + 用户自定义条目 + 详细说明 */
+/**
+ * API 文档中心：内置 gg / agg 条目 + 用户自定义条目 + 详细说明。
+ *
+ * 内置条目只从资源目录的 JSON 文档读取（接口名 + 调用写法 + 入参规则），
+ * 编辑器内不保存、也不参与任何 gg.* 的实现或注册逻辑。
+ */
 object ApiDocStore {
 
-    val builtin: List<ApiDocEntry> = buildBuiltin()
+    /** 内置条目：懒加载自 api_docs/gg_api.json */
+    val builtin: List<ApiDocEntry> by lazy { buildBuiltin() }
+
+    /** gg.composeUi 的 composeType 组件名（同源文档） */
+    val composeTypes: List<String> by lazy { loadGgApi()?.composeTypes.orEmpty() }
 
     private val _custom = mutableStateListOf<ApiDocEntry>()
     val custom: List<ApiDocEntry> get() = _custom
@@ -88,11 +96,66 @@ object ApiDocStore {
         persist()
     }
 
+    // ==================== 文档资源读取 ====================
+
+    private fun readResource(path: String): String? = runCatching {
+        javaClass.classLoader.getResourceAsStream(path)
+            ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+    }.getOrNull()
+
+    private class GgApiDoc(
+        val functions: List<JSONObject>,
+        val constants: List<JSONObject>,
+        val composeTypes: List<String>
+    )
+
+    private fun loadGgApi(): GgApiDoc? {
+        val text = readResource("api_docs/gg_api.json") ?: return null
+        return runCatching {
+            val root = JSONObject(text)
+            GgApiDoc(
+                functions = root.optJSONArray("functions").toObjectList(),
+                constants = root.optJSONArray("constants").toObjectList(),
+                composeTypes = root.optJSONArray("composeTypes").toTextList()
+            )
+        }.getOrNull()
+    }
+
+    private fun JSONArray?.toObjectList(): List<JSONObject> {
+        if (this == null) return emptyList()
+        return (0 until length()).mapNotNull { optJSONObject(it) }
+    }
+
+    private fun JSONArray?.toTextList(): List<String> {
+        if (this == null) return emptyList()
+        return (0 until length()).mapNotNull { optString(it).ifBlank { null } }
+    }
+
+    private fun buildBuiltin(): List<ApiDocEntry> {
+        val doc = loadGgApi() ?: return emptyList()
+        val aggDesc = "AGG 扩展（GameGuardian 官方不支持）"
+
+        fun entry(o: JSONObject, isFunction: Boolean): ApiDocEntry? {
+            val name = o.optString("name").ifBlank { null } ?: return null
+            val ext = o.optBoolean("ext", false)
+            val group = if (ext) GROUP_AGG else GROUP_GG
+            return ApiDocEntry(
+                id = "builtin:$group:$name",
+                name = name,
+                signature = o.optString("usage").ifBlank { "gg.$name" },
+                desc = if (ext) aggDesc else "",
+                isFunction = isFunction,
+                group = group
+            )
+        }
+
+        val funcs = doc.functions.mapNotNull { entry(it, true) }
+        val constants = doc.constants.mapNotNull { entry(it, false) }
+        return funcs + constants
+    }
+
     private fun loadNotes(): Map<String, ApiDocNote> {
-        val text = runCatching {
-            javaClass.classLoader.getResourceAsStream("api_docs/api_notes.json")
-                ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-        }.getOrNull() ?: return emptyMap()
+        val text = readResource("api_docs/api_notes.json") ?: return emptyMap()
         return runCatching {
             val arr = JSONArray(text)
             val map = HashMap<String, ApiDocNote>(arr.length())
@@ -147,30 +210,5 @@ object ApiDocStore {
                 )
             }
         }.getOrDefault(emptyList())
-    }
-
-    private fun buildBuiltin(): List<ApiDocEntry> {
-        val aggDesc = "AGG 扩展（GameGuardian 官方不支持）"
-        val funcs = GgLuaApi.FUNCTIONS.map {
-            ApiDocEntry(
-                id = "builtin:${if (it.agg) GROUP_AGG else GROUP_GG}:${it.name}",
-                name = it.name,
-                signature = it.signature,
-                desc = if (it.agg) aggDesc else "",
-                isFunction = true,
-                group = if (it.agg) GROUP_AGG else GROUP_GG
-            )
-        }
-        val constants = GgLuaApi.CONSTANTS.map {
-            ApiDocEntry(
-                id = "builtin:${if (it.agg) GROUP_AGG else GROUP_GG}:${it.name}",
-                name = it.name,
-                signature = it.signature,
-                desc = if (it.agg) aggDesc else "",
-                isFunction = false,
-                group = if (it.agg) GROUP_AGG else GROUP_GG
-            )
-        }
-        return funcs + constants
     }
 }

@@ -1,0 +1,785 @@
+{
+  "title": "GameGuardian / AGG Lua 接口用法与入参规则",
+  "note": "仅收录公开文档中的接口名称、调用写法与入参规则，用于补全与文档查阅；不包含任何 GameGuardian 实现代码。",
+  "version": 1,
+  "functions": [
+    {
+      "name": "addListItems",
+      "usage": "gg.addListItems(table items)",
+      "ext": false
+    },
+    {
+      "name": "alert",
+      "usage": "gg.alert(string text, string positive = 'ok', string negative = nil, string neutral = nil)",
+      "ext": false
+    },
+    {
+      "name": "allocatePage",
+      "usage": "gg.allocatePage(int mode = gg.PROT_READ | gg.PROT_EXEC, long address = 0)",
+      "ext": false
+    },
+    {
+      "name": "bytes",
+      "usage": "gg.bytes(string text, string encoding = 'UTF-8')",
+      "ext": false
+    },
+    {
+      "name": "choice",
+      "usage": "gg.choice(table items, string selected = nil, string message = nil)",
+      "ext": false
+    },
+    {
+      "name": "clearList",
+      "usage": "gg.clearList()",
+      "ext": false
+    },
+    {
+      "name": "clearResults",
+      "usage": "gg.clearResults()",
+      "ext": false
+    },
+    {
+      "name": "copyMemory",
+      "usage": "gg.copyMemory(long from, long to, int bytes)",
+      "ext": false
+    },
+    {
+      "name": "copyText",
+      "usage": "gg.copyText(string text, bool fixLocale = true)",
+      "ext": false
+    },
+    {
+      "name": "disasm",
+      "usage": "gg.disasm(int type, long address, int opcode)",
+      "ext": false
+    },
+    {
+      "name": "dumpMemory",
+      "usage": "gg.dumpMemory(long from, long to, string dir, int flags = nil)",
+      "ext": false
+    },
+    {
+      "name": "editAll",
+      "usage": "gg.editAll(string value, int type)",
+      "ext": false
+    },
+    {
+      "name": "getActiveTab",
+      "usage": "gg.getActiveTab()",
+      "ext": false
+    },
+    {
+      "name": "getFile",
+      "usage": "gg.getFile()",
+      "ext": false
+    },
+    {
+      "name": "getLine",
+      "usage": "gg.getLine()",
+      "ext": false
+    },
+    {
+      "name": "getListItems",
+      "usage": "gg.getListItems()",
+      "ext": false
+    },
+    {
+      "name": "getLocale",
+      "usage": "gg.getLocale()",
+      "ext": false
+    },
+    {
+      "name": "getRanges",
+      "usage": "gg.getRanges()",
+      "ext": false
+    },
+    {
+      "name": "getRangesList",
+      "usage": "gg.getRangesList(string filter = '')",
+      "ext": false
+    },
+    {
+      "name": "getResults",
+      "usage": "gg.getResults(int maxCount, int skip = 0, long addressMin = nil, long addressMax = nil, string valueMin = nil, string valueMax = nil, int type = nil, string fractional = nil, int pointer = nil)",
+      "ext": false
+    },
+    {
+      "name": "getResultsCount",
+      "usage": "gg.getResultsCount()",
+      "ext": false
+    },
+    {
+      "name": "getSelectedElements",
+      "usage": "gg.getSelectedElements()",
+      "ext": false
+    },
+    {
+      "name": "getSelectedListItems",
+      "usage": "gg.getSelectedListItems()",
+      "ext": false
+    },
+    {
+      "name": "getSelectedResults",
+      "usage": "gg.getSelectedResults()",
+      "ext": false
+    },
+    {
+      "name": "getSpeed",
+      "usage": "gg.getSpeed()",
+      "ext": false
+    },
+    {
+      "name": "getTargetInfo",
+      "usage": "gg.getTargetInfo()",
+      "ext": false
+    },
+    {
+      "name": "getTargetPackage",
+      "usage": "gg.getTargetPackage()",
+      "ext": false
+    },
+    {
+      "name": "getValues",
+      "usage": "gg.getValues(table values)",
+      "ext": false
+    },
+    {
+      "name": "getValuesRange",
+      "usage": "gg.getValuesRange(table values)",
+      "ext": false
+    },
+    {
+      "name": "gotoAddress",
+      "usage": "gg.gotoAddress(long address)",
+      "ext": false
+    },
+    {
+      "name": "hideUiButton",
+      "usage": "gg.hideUiButton()",
+      "ext": false
+    },
+    {
+      "name": "isClickedUiButton",
+      "usage": "gg.isClickedUiButton()",
+      "ext": false
+    },
+    {
+      "name": "isPackageInstalled",
+      "usage": "gg.isPackageInstalled(string pkg)",
+      "ext": false
+    },
+    {
+      "name": "isProcessPaused",
+      "usage": "gg.isProcessPaused()",
+      "ext": false
+    },
+    {
+      "name": "isVisible",
+      "usage": "gg.isVisible()",
+      "ext": false
+    },
+    {
+      "name": "loadList",
+      "usage": "gg.loadList(string file, int flags = 0)",
+      "ext": false
+    },
+    {
+      "name": "loadResults",
+      "usage": "gg.loadResults(table results)",
+      "ext": false
+    },
+    {
+      "name": "makeRequest",
+      "usage": "gg.makeRequest(string url, table headers = {}, string data = nil)",
+      "ext": false
+    },
+    {
+      "name": "multiChoice",
+      "usage": "gg.multiChoice(table items, table selection = {}, string message = nil)",
+      "ext": false
+    },
+    {
+      "name": "numberFromLocale",
+      "usage": "gg.numberFromLocale(string num)",
+      "ext": false
+    },
+    {
+      "name": "numberToLocale",
+      "usage": "gg.numberToLocale(string num)",
+      "ext": false
+    },
+    {
+      "name": "processKill",
+      "usage": "gg.processKill()",
+      "ext": false
+    },
+    {
+      "name": "processPause",
+      "usage": "gg.processPause()",
+      "ext": false
+    },
+    {
+      "name": "processResume",
+      "usage": "gg.processResume()",
+      "ext": false
+    },
+    {
+      "name": "processToggle",
+      "usage": "gg.processToggle()",
+      "ext": false
+    },
+    {
+      "name": "prompt",
+      "usage": "gg.prompt(table prompts, table defaults = {}, table types = {})",
+      "ext": false
+    },
+    {
+      "name": "refineAddress",
+      "usage": "gg.refineAddress(string text, long mask = -1, int type = gg.TYPE_AUTO, int sign = gg.SIGN_EQUAL, long memoryFrom = 0, long memoryTo = -1, long limit = 0)",
+      "ext": false
+    },
+    {
+      "name": "refineNumber",
+      "usage": "gg.refineNumber(string text, int type = gg.TYPE_AUTO, bool encrypted = false, int sign = gg.SIGN_EQUAL, long memoryFrom = 0, long memoryTo = -1, long limit = 0)",
+      "ext": false
+    },
+    {
+      "name": "removeListItems",
+      "usage": "gg.removeListItems(table items)",
+      "ext": false
+    },
+    {
+      "name": "removeResults",
+      "usage": "gg.removeResults(table results)",
+      "ext": false
+    },
+    {
+      "name": "require",
+      "usage": "gg.require(string version = nil, int build = 0)",
+      "ext": false
+    },
+    {
+      "name": "saveList",
+      "usage": "gg.saveList(string file, int flags = 0)",
+      "ext": false
+    },
+    {
+      "name": "saveVariable",
+      "usage": "gg.saveVariable(mixed variable, string filename)",
+      "ext": false
+    },
+    {
+      "name": "searchAddress",
+      "usage": "gg.searchAddress(string text, long mask = -1, int type = gg.TYPE_AUTO, int sign = gg.SIGN_EQUAL, long memoryFrom = 0, long memoryTo = -1, long limit = 0)",
+      "ext": false
+    },
+    {
+      "name": "searchFuzzy",
+      "usage": "gg.searchFuzzy(string difference = '0', int sign = gg.SIGN_FUZZY_EQUAL, int type = gg.TYPE_AUTO, long memoryFrom = 0, long memoryTo = -1, long limit = 0)",
+      "ext": false
+    },
+    {
+      "name": "searchNumber",
+      "usage": "gg.searchNumber(string text, int type = gg.TYPE_AUTO, bool encrypted = false, int sign = gg.SIGN_EQUAL, long memoryFrom = 0, long memoryTo = -1, long limit = 0)",
+      "ext": false
+    },
+    {
+      "name": "searchPointer",
+      "usage": "gg.searchPointer(int maxOffset, long memoryFrom = 0, long memoryTo = -1, long limit = 0)",
+      "ext": false
+    },
+    {
+      "name": "setRanges",
+      "usage": "gg.setRanges(int ranges)",
+      "ext": false
+    },
+    {
+      "name": "setSpeed",
+      "usage": "gg.setSpeed(double speed)",
+      "ext": false
+    },
+    {
+      "name": "setValues",
+      "usage": "gg.setValues(table values)",
+      "ext": false
+    },
+    {
+      "name": "setVisible",
+      "usage": "gg.setVisible(bool visible)",
+      "ext": false
+    },
+    {
+      "name": "showUiButton",
+      "usage": "gg.showUiButton()",
+      "ext": false
+    },
+    {
+      "name": "skipRestoreState",
+      "usage": "gg.skipRestoreState()",
+      "ext": false
+    },
+    {
+      "name": "sleep",
+      "usage": "gg.sleep(int milliseconds)",
+      "ext": false
+    },
+    {
+      "name": "startFuzzy",
+      "usage": "gg.startFuzzy(int type = gg.TYPE_AUTO, long memoryFrom = 0, long memoryTo = -1, long limit = 0)",
+      "ext": false
+    },
+    {
+      "name": "timeJump",
+      "usage": "gg.timeJump(string time)",
+      "ext": false
+    },
+    {
+      "name": "toast",
+      "usage": "gg.toast(string text, bool fast = false)",
+      "ext": false
+    },
+    {
+      "name": "unrandomizer",
+      "usage": "gg.unrandomizer(long qword = nil, long qincr = nil, double double_ = nil, double dincr = nil)",
+      "ext": false
+    },
+    {
+      "name": "composePreview",
+      "usage": "gg.composePreview(table compose)",
+      "ext": true
+    },
+    {
+      "name": "composeUi",
+      "usage": "gg.composeUi(table compose)",
+      "ext": true
+    },
+    {
+      "name": "getClassMethods",
+      "usage": "gg.getClassMethods(string class)",
+      "ext": true
+    },
+    {
+      "name": "getHot",
+      "usage": "gg.getHot()",
+      "ext": true
+    },
+    {
+      "name": "getProcessInfo",
+      "usage": "gg.getProcessInfo(bool isSystem)",
+      "ext": true
+    },
+    {
+      "name": "getWM",
+      "usage": "gg.getWM()",
+      "ext": true
+    },
+    {
+      "name": "isTabVisible",
+      "usage": "gg.isTabVisible()",
+      "ext": true
+    },
+    {
+      "name": "isVPN",
+      "usage": "gg.isVPN()",
+      "ext": true
+    },
+    {
+      "name": "mainTabs",
+      "usage": "gg.mainTabs(string tabTitle, userdata view, bool lock, userdara window)",
+      "ext": true
+    },
+    {
+      "name": "notification",
+      "usage": "gg.notification(string title, string message)",
+      "ext": true
+    },
+    {
+      "name": "setProcessInfo",
+      "usage": "gg.setProcessInfo(string processName)",
+      "ext": true
+    },
+    {
+      "name": "setTabVisible",
+      "usage": "gg.setTabVisible(bool visible)",
+      "ext": true
+    },
+    {
+      "name": "viewList",
+      "usage": "gg.viewList(table items, function flushed)",
+      "ext": true
+    },
+    {
+      "name": "viewMultiChoice",
+      "usage": "gg.viewMultiChoice(table items, function onclick)",
+      "ext": true
+    },
+    {
+      "name": "viewPrompt",
+      "usage": "gg.viewPrompt(table prompts, table defaults = {}, table types = {}, function onclick)",
+      "ext": true
+    },
+    {
+      "name": "viewSwitch",
+      "usage": "gg.viewSwitch(table items)",
+      "ext": true
+    },
+    {
+      "name": "viewText",
+      "usage": "gg.viewText(string text)",
+      "ext": true
+    },
+    {
+      "name": "viewWeb",
+      "usage": "gg.viewWeb(string url | html, table funcs)",
+      "ext": true
+    }
+  ],
+  "constants": [
+    {
+      "name": "ANDROID_SDK_INT",
+      "usage": "gg.ANDROID_SDK_INT",
+      "ext": false
+    },
+    {
+      "name": "ASM_ARM",
+      "usage": "gg.ASM_ARM",
+      "ext": false
+    },
+    {
+      "name": "ASM_ARM64",
+      "usage": "gg.ASM_ARM64",
+      "ext": false
+    },
+    {
+      "name": "ASM_THUMB",
+      "usage": "gg.ASM_THUMB",
+      "ext": false
+    },
+    {
+      "name": "BUILD",
+      "usage": "gg.BUILD",
+      "ext": false
+    },
+    {
+      "name": "CACHE_DIR",
+      "usage": "gg.CACHE_DIR",
+      "ext": false
+    },
+    {
+      "name": "DUMP_SKIP_SYSTEM_LIBS",
+      "usage": "gg.DUMP_SKIP_SYSTEM_LIBS",
+      "ext": false
+    },
+    {
+      "name": "EXT_CACHE_DIR",
+      "usage": "gg.EXT_CACHE_DIR",
+      "ext": false
+    },
+    {
+      "name": "EXT_FILES_DIR",
+      "usage": "gg.EXT_FILES_DIR",
+      "ext": false
+    },
+    {
+      "name": "EXT_STORAGE",
+      "usage": "gg.EXT_STORAGE",
+      "ext": false
+    },
+    {
+      "name": "FILES_DIR",
+      "usage": "gg.FILES_DIR",
+      "ext": false
+    },
+    {
+      "name": "FREEZE_IN_RANGE",
+      "usage": "gg.FREEZE_IN_RANGE",
+      "ext": false
+    },
+    {
+      "name": "FREEZE_MAY_DECREASE",
+      "usage": "gg.FREEZE_MAY_DECREASE",
+      "ext": false
+    },
+    {
+      "name": "FREEZE_MAY_INCREASE",
+      "usage": "gg.FREEZE_MAY_INCREASE",
+      "ext": false
+    },
+    {
+      "name": "FREEZE_NORMAL",
+      "usage": "gg.FREEZE_NORMAL",
+      "ext": false
+    },
+    {
+      "name": "LOAD_APPEND",
+      "usage": "gg.LOAD_APPEND",
+      "ext": false
+    },
+    {
+      "name": "LOAD_VALUES",
+      "usage": "gg.LOAD_VALUES",
+      "ext": false
+    },
+    {
+      "name": "LOAD_VALUES_FREEZE",
+      "usage": "gg.LOAD_VALUES_FREEZE",
+      "ext": false
+    },
+    {
+      "name": "PACKAGE",
+      "usage": "gg.PACKAGE",
+      "ext": false
+    },
+    {
+      "name": "POINTER_EXECUTABLE",
+      "usage": "gg.POINTER_EXECUTABLE",
+      "ext": false
+    },
+    {
+      "name": "POINTER_EXECUTABLE_WRITABLE",
+      "usage": "gg.POINTER_EXECUTABLE_WRITABLE",
+      "ext": false
+    },
+    {
+      "name": "POINTER_NO",
+      "usage": "gg.POINTER_NO",
+      "ext": false
+    },
+    {
+      "name": "POINTER_READ_ONLY",
+      "usage": "gg.POINTER_READ_ONLY",
+      "ext": false
+    },
+    {
+      "name": "POINTER_WRITABLE",
+      "usage": "gg.POINTER_WRITABLE",
+      "ext": false
+    },
+    {
+      "name": "PROT_EXEC",
+      "usage": "gg.PROT_EXEC",
+      "ext": false
+    },
+    {
+      "name": "PROT_NONE",
+      "usage": "gg.PROT_NONE",
+      "ext": false
+    },
+    {
+      "name": "PROT_READ",
+      "usage": "gg.PROT_READ",
+      "ext": false
+    },
+    {
+      "name": "PROT_WRITE",
+      "usage": "gg.PROT_WRITE",
+      "ext": false
+    },
+    {
+      "name": "REGION_ANONYMOUS",
+      "usage": "gg.REGION_ANONYMOUS",
+      "ext": false
+    },
+    {
+      "name": "REGION_ASHMEM",
+      "usage": "gg.REGION_ASHMEM",
+      "ext": false
+    },
+    {
+      "name": "REGION_BAD",
+      "usage": "gg.REGION_BAD",
+      "ext": false
+    },
+    {
+      "name": "REGION_C_ALLOC",
+      "usage": "gg.REGION_C_ALLOC",
+      "ext": false
+    },
+    {
+      "name": "REGION_C_BSS",
+      "usage": "gg.REGION_C_BSS",
+      "ext": false
+    },
+    {
+      "name": "REGION_C_DATA",
+      "usage": "gg.REGION_C_DATA",
+      "ext": false
+    },
+    {
+      "name": "REGION_C_HEAP",
+      "usage": "gg.REGION_C_HEAP",
+      "ext": false
+    },
+    {
+      "name": "REGION_CODE_APP",
+      "usage": "gg.REGION_CODE_APP",
+      "ext": false
+    },
+    {
+      "name": "REGION_CODE_SYS",
+      "usage": "gg.REGION_CODE_SYS",
+      "ext": false
+    },
+    {
+      "name": "REGION_JAVA",
+      "usage": "gg.REGION_JAVA",
+      "ext": false
+    },
+    {
+      "name": "REGION_JAVA_HEAP",
+      "usage": "gg.REGION_JAVA_HEAP",
+      "ext": false
+    },
+    {
+      "name": "REGION_OTHER",
+      "usage": "gg.REGION_OTHER",
+      "ext": false
+    },
+    {
+      "name": "REGION_PPSSPP",
+      "usage": "gg.REGION_PPSSPP",
+      "ext": false
+    },
+    {
+      "name": "REGION_STACK",
+      "usage": "gg.REGION_STACK",
+      "ext": false
+    },
+    {
+      "name": "REGION_VIDEO",
+      "usage": "gg.REGION_VIDEO",
+      "ext": false
+    },
+    {
+      "name": "SAVE_AS_TEXT",
+      "usage": "gg.SAVE_AS_TEXT",
+      "ext": false
+    },
+    {
+      "name": "SIGN_EQUAL",
+      "usage": "gg.SIGN_EQUAL",
+      "ext": false
+    },
+    {
+      "name": "SIGN_FUZZY_EQUAL",
+      "usage": "gg.SIGN_FUZZY_EQUAL",
+      "ext": false
+    },
+    {
+      "name": "SIGN_FUZZY_GREATER",
+      "usage": "gg.SIGN_FUZZY_GREATER",
+      "ext": false
+    },
+    {
+      "name": "SIGN_FUZZY_LESS",
+      "usage": "gg.SIGN_FUZZY_LESS",
+      "ext": false
+    },
+    {
+      "name": "SIGN_FUZZY_NOT_EQUAL",
+      "usage": "gg.SIGN_FUZZY_NOT_EQUAL",
+      "ext": false
+    },
+    {
+      "name": "SIGN_GREATER_OR_EQUAL",
+      "usage": "gg.SIGN_GREATER_OR_EQUAL",
+      "ext": false
+    },
+    {
+      "name": "SIGN_LESS_OR_EQUAL",
+      "usage": "gg.SIGN_LESS_OR_EQUAL",
+      "ext": false
+    },
+    {
+      "name": "SIGN_NOT_EQUAL",
+      "usage": "gg.SIGN_NOT_EQUAL",
+      "ext": false
+    },
+    {
+      "name": "TAB_MEMORY_EDITOR",
+      "usage": "gg.TAB_MEMORY_EDITOR",
+      "ext": false
+    },
+    {
+      "name": "TAB_SAVED_LIST",
+      "usage": "gg.TAB_SAVED_LIST",
+      "ext": false
+    },
+    {
+      "name": "TAB_SEARCH",
+      "usage": "gg.TAB_SEARCH",
+      "ext": false
+    },
+    {
+      "name": "TAB_SETTINGS",
+      "usage": "gg.TAB_SETTINGS",
+      "ext": false
+    },
+    {
+      "name": "TYPE_AUTO",
+      "usage": "gg.TYPE_AUTO",
+      "ext": false
+    },
+    {
+      "name": "TYPE_BYTE",
+      "usage": "gg.TYPE_BYTE",
+      "ext": false
+    },
+    {
+      "name": "TYPE_DOUBLE",
+      "usage": "gg.TYPE_DOUBLE",
+      "ext": false
+    },
+    {
+      "name": "TYPE_DWORD",
+      "usage": "gg.TYPE_DWORD",
+      "ext": false
+    },
+    {
+      "name": "TYPE_FLOAT",
+      "usage": "gg.TYPE_FLOAT",
+      "ext": false
+    },
+    {
+      "name": "TYPE_QWORD",
+      "usage": "gg.TYPE_QWORD",
+      "ext": false
+    },
+    {
+      "name": "TYPE_WORD",
+      "usage": "gg.TYPE_WORD",
+      "ext": false
+    },
+    {
+      "name": "TYPE_XOR",
+      "usage": "gg.TYPE_XOR",
+      "ext": false
+    },
+    {
+      "name": "VERSION",
+      "usage": "gg.VERSION",
+      "ext": false
+    },
+    {
+      "name": "VERSION_INT",
+      "usage": "gg.VERSION_INT",
+      "ext": false
+    }
+  ],
+  "composeTypes": [
+    "Text",
+    "Button",
+    "NumberButton",
+    "TextFiled",
+    "Switch",
+    "CheckBox",
+    "Chip",
+    "Icon",
+    "WaveSlider",
+    "Spacer",
+    "Menu",
+    "Expandable",
+    "Column",
+    "Row"
+  ]
+}

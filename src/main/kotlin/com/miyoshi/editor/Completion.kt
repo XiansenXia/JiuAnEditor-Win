@@ -296,7 +296,7 @@ object CompletionEngine {
         if (compose != null) {
             val segment = compose.groupValues[1]
             if (manual || segment.isNotEmpty()) {
-                val items = GgLuaApi.COMPOSE_TYPES
+                val items = ApiDocStore.composeTypes
                     .filter { segment.isEmpty() || it.startsWith(segment, ignoreCase = true) }
                     .map {
                         CompletionCandidate(

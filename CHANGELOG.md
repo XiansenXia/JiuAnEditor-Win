@@ -16,11 +16,16 @@
 - 代码自动补全引擎与浮层（Lua / C / C++ / Python / Java，44 项无界面自检）
 - 自动保存：默认停止输入 1 秒写盘，可选 0.2 / 1 / 3 秒；状态栏显示保存时间；关闭窗口前落盘
 - 自绘文件 / 文件夹选择器（替代 AWT / Swing 对话框）
-- API 文档中心（152 项内置 GG API + 自定义条目）
+- API 文档中心（152 项 GG / AGG 接口用法与入参规则，纯文档数据 + 自定义条目）
 - 多语言运行器：内置 LuaJ；调用本机 Python / Java / C / C++ 工具链
 - 一键格式化：Lua / Python / C / C++ / Java
 - 搜索替换支持正则、区分大小写、整词与全部替换
 - GitHub Actions Windows 构建与发布工作流
+
+### 调整
+
+- GG / AGG 接口数据改为纯文档资源 `api_docs/gg_api.json`（接口名、调用写法、入参规则），删除源码内的接口表 `GgLuaApi.kt`；项目不包含也不分发 GameGuardian 的实现或 API 注册代码
+- 本地 Lua 解释器中的 `gg.*` 仅按文档表登记同名占位，调用时提示需要 GameGuardian 环境
 
 ### 修复
 

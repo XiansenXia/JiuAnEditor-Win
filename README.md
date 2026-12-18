@@ -37,7 +37,7 @@ GG API 数据、大纲解析、日志翻译等）迁移到桌面端，并使用 
 
 - **多语言编辑**：Lua（GameGuardian Lua，识别 `.gglua` 与 `.lua`）、C、C++、Python、Java 语法高亮；行号、当前行高亮、自动换行、快捷符号栏；语言下拉菜单仅显示语言名，不附带扩展名后缀
 - **代码自动补全**：输入或粘贴时自动弹出候选浮层，`Ctrl+Space` / `Alt+/` 或菜单手动触发；`↑↓` 选择、`Enter` / `Tab` 接受（函数自动补全 `()` 并定位光标）、`Esc` 关闭、支持鼠标悬停与点击
-  - GG Lua：`gg.*` 官方 API / AGG 扩展 / 自定义文档 + `composeType`、Lua 关键字与标准库、本文件变量与函数
+  - GG Lua：`gg.*` 官方 API / AGG 扩展的用法与入参规则（来自内置接口文档 JSON）+ 自定义文档 + `composeType`、Lua 关键字与标准库、本文件变量与函数
   - C / C++：`std::` 成员、本文件函数 / 结构体 / 变量
   - Python：内置函数、`math` / `os` / `os.path` / `sys` / `json` / `random` / `time` / `re` 模块成员、本文件定义
   - Java：常用类静态成员与实例方法、本文件类型与方法
@@ -45,7 +45,8 @@ GG API 数据、大纲解析、日志翻译等）迁移到桌面端，并使用 
 - **搜索与替换**：正则、区分大小写、整词匹配、上一个 / 下一个（`F3` / `Shift+F3`）、全部替换，全文命中高亮
 - **一键格式化**：Lua / GGLUA、Python、Java（基于 javaparser）、C、C++（`Alt+Shift+F`）
 - **多语言运行（F5）**：Lua 使用内置 LuaJ 5.2 解释器；Python / Java / C / C++ 调用本机工具链；输出面板可拖动高度，带「停止」按钮与运行日志
-- **GG 脚本工具箱**：Lua / C / C++ 函数大纲（`Ctrl+Shift+O`）、API 文档中心（152 项内置条目，可增删自定义条目）、插入 GG 常驻菜单示例、日志 / 报错翻译、进制转换
+- **GG 脚本工具箱**：Lua / C / C++ 函数大纲（`Ctrl+Shift+O`）、API 文档中心（152 项接口用法与入参规则，纯文档数据，可增删自定义条目）、插入 GG 常驻菜单示例、日志 / 报错翻译、进制转换
+- **接口数据的边界**：项目只收录 GG / AGG 的公开接口用法与入参规则，不含也不分发 GameGuardian 的实现代码或 API 注册代码；本地 Lua 解释器里的 `gg.*` 只是同名空占位，调用即提示需要 GameGuardian 环境
 - **工作区与文件**：资源管理器文件树（新建文件 / 文件夹、重命名、删除、打开文件夹、刷新）、最近文件、会话恢复、多标签与未保存关闭确认
 - **自绘文件选择器**：用 Compose 实现的文件 / 文件夹选择器替代系统 AWT / Swing 弹窗，支持快速访问、磁盘根、可编辑路径栏、新建文件夹、仅代码文件筛选、单击选中 / 双击确认
 - **桌面级窗口体验**：无边框透明窗口 + 16dp 圆角裁剪（四角平滑 R 角弧、1dp 细描边），顶栏内置最小化 / 最大化·还原 / 关闭按钮；支持顶栏空白区拖动、四边 / 四角缩放；自定义最大化贴合任务栏工作区（不遮挡任务栏），还原回到原位置
@@ -88,7 +89,7 @@ flowchart LR
         Format[format/*<br/>5 种语言格式化器]
         Outline[lua/LuaBlockParser<br/>cpp/CppOutline]
         Runner[LanguageRunner<br/>run/LuaRunner + WinRunners]
-        Docs[doc/ApiDocStore<br/>GG API 文档]
+        Docs[doc/ApiDocStore<br/>GG 接口文档读取]
         Translate[translate/Translator]
     end
 
@@ -164,18 +165,19 @@ flowchart LR
 .
 ├─ src/main/kotlin/com/miyoshi/editor/
 │  ├─ Main.kt / AppPaths.kt / Settings.kt / AppState.kt / EditorLanguage.kt
-│  ├─ LanguageRunner.kt / GgLuaApi.kt / Smoke.kt / Completion.kt / CompletionSelfTest.kt
+│  ├─ LanguageRunner.kt / Smoke.kt / Completion.kt / CompletionSelfTest.kt
 │  ├─ format/        Lua / Python / C / C++ / Java 格式化器
 │  ├─ run/           LuaRunner（LuaJ）、WinRunners（外部工具链）
 │  ├─ lua/           LuaBlockParser（Lua 大纲）
 │  ├─ cpp/           CppOutline（C/C++ 大纲）
-│  ├─ doc/           ApiDocStore（152 项内置 GG API 文档 + 自定义条目）
+│  ├─ doc/           ApiDocStore（读取接口文档 JSON + 自定义条目）
 │  ├─ translate/     Translator（日志 / 报错翻译）
 │  └─ ui/            EditorTheme / Design / Syntax / CodeEditorView / Components /
 │                    SearchBar / Dialogs / ToolDialogs / FileDialogs / CompletionPopup /
 │                    LiquidMotion / MainScreen
 ├─ src/main/java/com/miyoshi/editor/highlight/   LuaLexer / LuaType / CharSeqReader
-├─ src/main/resources/api_docs/api_notes.json    GG API 文档数据
+├─ src/main/resources/api_docs/gg_api.json       GG/AGG 接口用法与入参规则（纯文档数据，152 项）
+├─ src/main/resources/api_docs/api_notes.json    GG API 详细说明（参数 / 返回值 / 示例，86 条）
 ├─ docs/ARCHITECTURE.md                          架构与实现细节
 ├─ .github/workflows/build.yml                   Windows CI 构建与打包
 ├─ build.gradle / settings.gradle / gradle.properties

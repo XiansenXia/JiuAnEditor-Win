@@ -13,7 +13,7 @@
 | 应用界面 | `ui/MainScreen.kt`、`ui/Components.kt`、`ui/Design.kt` | 顶栏、标签栏、侧栏文件树、输出面板、状态栏、设计系统 |
 | 动效与窗口 | `ui/LiquidMotion.kt` | 液态弹性动效、无边框窗口拖动 |
 | 浮层与弹窗 | `ui/CompletionPopup.kt`、`ui/SearchBar.kt`、`ui/Dialogs.kt`、`ui/ToolDialogs.kt`、`ui/FileDialogs.kt` | 补全浮层、搜索条、主题 / 输入 / 工具弹窗、自绘文件选择器 |
-| 语言服务 | `Completion.kt`、`format/`、`lua/`、`cpp/`、`doc/`、`translate/`、`GgLuaApi.kt` | 补全引擎、格式化器、大纲解析、GG API 文档、翻译 |
+| 语言服务 | `Completion.kt`、`format/`、`lua/`、`cpp/`、`doc/`、`translate/` | 补全引擎、格式化器、大纲解析、GG 接口文档读取、翻译 |
 | 运行器 | `LanguageRunner.kt`、`run/LuaRunner.kt`、`run/WinRunners.kt` | 内置 LuaJ 运行与外部工具链进程管理 |
 | 词法分析 | `src/main/java/.../highlight/LuaLexer.java` | 从 Android 版复用的 Lua 词法分析器 |
 | 测试 | `Smoke.kt`、`CompletionSelfTest.kt` | 无界面自检：运行器 / 格式化器 / 补全引擎 |
@@ -59,13 +59,21 @@ sequenceDiagram
 - **触发**：输入字符、粘贴、`Ctrl+Space`、`Alt+/` 或菜单项。
 - **上下文识别**：根据光标前缀识别 `gg.`、`std::`、模块名、普通标识符等场景。
 - **候选来源**：
-  - GG Lua：内置 152 项 API / AGG 文档、自定义条目、`composeType`、Lua 关键字与标准库、当前文件符号
+  - GG Lua：资源文件 `api_docs/gg_api.json` 中的 152 项接口用法与入参规则、自定义条目、`composeType`、Lua 关键字与标准库、当前文件符号
   - C / C++：`std::` 成员、当前文件函数 / 结构体 / 变量
   - Python：内置函数与常用标准库模块成员、当前文件定义
   - Java：常用类静态 / 实例成员、当前文件类型与方法
 - **UI 呈现**：`CompletionPopup` 显示类型徽标、候选名、签名与文档；根据光标下方剩余空间决定向下或向上弹出，
   并夹在编辑区边界内。
 - **自检**：`gradle completionCheck` 运行 44 项断言，覆盖 5 种语言的候选与插入行为。
+
+### GG 接口数据的边界
+
+- `gg_api.json` 只保存**公开文档里的接口名、调用写法与入参规则**（含默认值），供补全与文档中心查阅；
+  `api_notes.json` 保存对应的文字说明、参数、返回值与示例。
+- 工程内**不包含也不分发 GameGuardian 的任何实现代码、注入逻辑或 API 注册代码**；`gg.*` 在本地运行器里
+  只是按文档表登记的同名占位函数，被调用时直接抛出「需要 GameGuardian 环境」的提示。
+- 需要维护接口表时，改 JSON 即可，无需改动 Kotlin 代码。
 
 ## 5. 自动保存与会话恢复
 
