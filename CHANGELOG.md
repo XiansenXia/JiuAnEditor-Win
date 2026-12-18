@@ -25,6 +25,8 @@
 ### 调整
 
 - GG / AGG 接口数据改为纯文档资源 `api_docs/gg_api.json`（接口名、调用写法、入参规则），删除源码内的接口表 `GgLuaApi.kt`；项目不包含也不分发 GameGuardian 的实现或 API 注册代码
+- 移除 `api_docs/api_notes.json`（官方文档中文译文与官方示例脚本），API 文档中心只显示接口名、调用写法，并提示查阅官方文档
+- 新增 `NOTICE.md` 第三方接口声明
 - 本地 Lua 解释器中的 `gg.*` 仅按文档表登记同名占位，调用时提示需要 GameGuardian 环境
 
 ### 修复

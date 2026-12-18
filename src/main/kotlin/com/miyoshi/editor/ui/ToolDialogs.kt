@@ -308,8 +308,6 @@ fun ApiDocDialog(app: AppState, palette: EditorPalette, onDismiss: () -> Unit) {
                 if (selected == null) {
                     Text("在左侧选择一个 API 查看详情", color = palette.onSurfaceVariant, fontSize = 13.sp)
                 } else {
-                    val key = selected.name.removePrefix("gg.")
-                    val note = ApiDocStore.notes[key]
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             if (selected.builtin) "gg.${selected.name}" else selected.name,
@@ -340,36 +338,16 @@ fun ApiDocDialog(app: AppState, palette: EditorPalette, onDismiss: () -> Unit) {
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    val desc = note?.desc?.takeIf { it.isNotBlank() } ?: selected.desc.ifBlank { "（暂无说明）" }
-                    Text(desc, color = palette.onBackground, fontSize = 13.sp, lineHeight = 21.sp)
-                    if (note != null && note.params.isNotBlank()) {
-                        Spacer(Modifier.height(12.dp))
-                        SectionTitle("参数", palette)
-                        Spacer(Modifier.height(4.dp))
-                        Text(note.params, color = palette.onBackground, fontSize = 12.sp, lineHeight = 20.sp)
-                    }
-                    if (note != null && note.returns.isNotBlank()) {
-                        Spacer(Modifier.height(12.dp))
-                        SectionTitle("返回", palette)
-                        Spacer(Modifier.height(4.dp))
-                        Text(note.returns, color = palette.onBackground, fontSize = 12.sp, lineHeight = 20.sp)
-                    }
-                    if (note != null && note.example.isNotBlank()) {
-                        Spacer(Modifier.height(12.dp))
-                        SectionTitle("示例", palette)
-                        Spacer(Modifier.height(6.dp))
-                        Surface(
-                            color = palette.editorBackground,
-                            shape = RoundedCornerShape(9.dp),
-                            border = BorderStroke(1.dp, palette.hairlineSoft),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                note.example.trim(),
-                                color = palette.editorText, fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                                lineHeight = 19.sp, modifier = Modifier.padding(10.dp)
-                            )
-                        }
+                    Text(
+                        selected.desc.ifBlank { "（暂无说明）" },
+                        color = palette.onBackground, fontSize = 13.sp, lineHeight = 21.sp
+                    )
+                    if (selected.builtin) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "本项目只收录接口名与调用写法；参数细节与行为说明请查阅 GameGuardian 官方文档。",
+                            color = palette.onSurfaceVariant, fontSize = 12.sp, lineHeight = 19.sp
+                        )
                     }
                     if (selected.group == GROUP_CUSTOM) {
                         Spacer(Modifier.height(14.dp))

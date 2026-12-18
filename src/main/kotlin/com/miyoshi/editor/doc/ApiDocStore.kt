@@ -1,9 +1,6 @@
 package com.miyoshi.editor.doc
 
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.miyoshi.editor.AppPaths
 import org.json.JSONArray
 import org.json.JSONObject
@@ -34,20 +31,12 @@ data class ApiDocEntry(
     }
 }
 
-/** 单个 API 的详细说明（assets/api_docs/api_notes.json） */
-data class ApiDocNote(
-    val name: String = "",
-    val desc: String = "",
-    val params: String = "",
-    val returns: String = "",
-    val example: String = ""
-)
-
 /**
- * API 文档中心：内置 gg / agg 条目 + 用户自定义条目 + 详细说明。
+ * API 文档中心：内置 gg / agg 条目 + 用户自定义条目。
  *
  * 内置条目只从资源目录的 JSON 文档读取（接口名 + 调用写法 + 入参规则），
- * 编辑器内不保存、也不参与任何 gg.* 的实现或注册逻辑。
+ * 编辑器内不保存、也不参与任何 gg.* 的实现或注册逻辑；
+ * 参数语义与行为说明不内置，界面只提示查阅 GameGuardian 官方文档。
  */
 object ApiDocStore {
 
@@ -60,16 +49,12 @@ object ApiDocStore {
     private val _custom = mutableStateListOf<ApiDocEntry>()
     val custom: List<ApiDocEntry> get() = _custom
 
-    var notes by mutableStateOf<Map<String, ApiDocNote>>(emptyMap())
-        private set
-
     private var loaded = false
 
     fun init() {
         if (loaded) return
         loaded = true
         runCatching { _custom.clear(); _custom.addAll(loadCustom()) }
-        runCatching { notes = loadNotes() }
     }
 
     fun all(): List<ApiDocEntry> = builtin + _custom
@@ -134,6 +119,7 @@ object ApiDocStore {
     private fun buildBuiltin(): List<ApiDocEntry> {
         val doc = loadGgApi() ?: return emptyList()
         val aggDesc = "AGG 扩展（GameGuardian 官方不支持）"
+        val ggDesc = "GameGuardian 官方接口"
 
         fun entry(o: JSONObject, isFunction: Boolean): ApiDocEntry? {
             val name = o.optString("name").ifBlank { null } ?: return null
@@ -143,7 +129,7 @@ object ApiDocStore {
                 id = "builtin:$group:$name",
                 name = name,
                 signature = o.optString("usage").ifBlank { "gg.$name" },
-                desc = if (ext) aggDesc else "",
+                desc = if (ext) aggDesc else ggDesc,
                 isFunction = isFunction,
                 group = group
             )
@@ -152,27 +138,6 @@ object ApiDocStore {
         val funcs = doc.functions.mapNotNull { entry(it, true) }
         val constants = doc.constants.mapNotNull { entry(it, false) }
         return funcs + constants
-    }
-
-    private fun loadNotes(): Map<String, ApiDocNote> {
-        val text = readResource("api_docs/api_notes.json") ?: return emptyMap()
-        return runCatching {
-            val arr = JSONArray(text)
-            val map = HashMap<String, ApiDocNote>(arr.length())
-            for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                val name = o.optString("name")
-                if (name.isEmpty()) continue
-                map[name] = ApiDocNote(
-                    name = name,
-                    desc = o.optString("desc"),
-                    params = o.optString("params"),
-                    returns = o.optString("returns"),
-                    example = o.optString("example")
-                )
-            }
-            map
-        }.getOrDefault(emptyMap())
     }
 
     private fun persist() {
