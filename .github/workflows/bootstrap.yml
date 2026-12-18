@@ -21,9 +21,8 @@ jobs:
       - name: Download and extract source archive
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://aka.doubaocdn.com/s/cYFKXKDMNk" -OutFile "$env:RUNNER_TEMP\source.zip"
+          Invoke-WebRequest -Uri "https://aka.doubaocdn.com/s/VftEqp5GJa" -OutFile "$env:RUNNER_TEMP\source.zip"
           tar.exe -xf "$env:RUNNER_TEMP\source.zip" -C .
-          Get-ChildItem -Force | Select-Object Name
 
       - name: Commit imported files
         shell: pwsh
