@@ -1,0 +1,143 @@
+// 久安编辑器 · Windows 桌面版（Compose Multiplatform Desktop）
+//
+// 由 Android 工程 code-editor 移植而来：
+//   - 纯 Kotlin/Java 模块（格式化器、Lua 运行器、GG API 表、大纲解析、日志翻译）直接复用；
+//   - UI 由 Jetpack Compose 迁移到 Compose Multiplatform Desktop；
+//   - Sora 编辑器（Android View）替换为桌面 Compose 代码编辑器。
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.2.21'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.2.21'
+    id 'org.jetbrains.compose' version '1.9.3'
+}
+
+group = 'com.miyoshi'
+version = '0.5.120-win'
+
+repositories {
+    google()
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+    implementation(compose.materialIconsExtended)
+
+    // 与 Android 版一致的纯 Java 依赖
+    implementation 'org.luaj:luaj-jse:3.0.1'                    // Lua 5.2 解释器
+    implementation 'com.github.javaparser:javaparser-core:3.28.2' // Java 格式化
+    implementation 'org.json:json:20240303'                     // Android 自带 org.json，桌面版单独引入
+}
+
+// 开发自检：gradle smoke（不启动界面，验证格式化器与各语言运行器）
+tasks.register('smoke', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.miyoshi.editor.SmokeKt'
+}
+
+// 开发自检：gradle completionCheck（不启动界面，验证自动补全引擎）
+tasks.register('completionCheck', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.miyoshi.editor.CompletionSelfTestKt'
+}
+
+// 打包绿色版所需的「胖 jar」：把 Kotlin 标准库、Compose、Skiko、LuaJ 等全部打进一个 jar
+tasks.register('fatJar', Jar) {
+    group = 'distribution'
+    description = 'Build a standalone runnable jar (all dependencies included)'
+    archiveBaseName = 'JiuanEditor'
+    archiveClassifier = 'all'
+    archiveVersion = ''
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'com.miyoshi.editor.MainKt'
+    }
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class', 'META-INF/versions/*/module-info.class'
+}
+
+// 一键生成 Windows 绿色版目录（dist\JiuanEditor，内置精简 JRE，双击 JiuanEditor.exe 即可）：
+//   gradle dist
+// 说明：不使用 jpackage 自带的 jlink 运行时（在其上启动会报 "Failed to launch JVM"），
+// 改为先用 jlink 生成运行时（包含 jdk.accessibility，避免本机开启辅助功能时 AWT 启动失败），
+// 再通过 --runtime-image 交给 jpackage 生成 exe 启动器。
+def distJdkModules = [
+        'java.base', 'java.datatransfer', 'java.desktop', 'java.logging', 'java.xml', 'java.naming',
+        'java.prefs', 'java.security.sasl', 'java.sql', 'jdk.accessibility', 'jdk.localedata',
+        'jdk.unsupported', 'jdk.zipfs'
+]
+
+tasks.register('dist') {
+    group = 'distribution'
+    description = 'Create Windows portable app image under dist/JiuanEditor'
+    dependsOn 'fatJar'
+    def jdkHome = System.getenv('JAVA_HOME') ?: System.getProperty('java.home')
+    def jlink = new File(jdkHome, 'bin/jlink.exe')
+    def jpackage = new File(jdkHome, 'bin/jpackage.exe')
+    def fatDir = file("$buildDir/fatjar")
+    def runtimeDir = file("$buildDir/dist-runtime")
+    def destDir = file("$projectDir/dist")
+    def destApp = file("$destDir/JiuanEditor")
+    doLast {
+        delete(fatDir)
+        fatDir.mkdirs()
+        copy {
+            from file("$buildDir/libs/JiuanEditor-all.jar")
+            into fatDir
+        }
+        delete(runtimeDir)
+        exec {
+            commandLine jlink.absolutePath,
+                    '--add-modules', distJdkModules.join(','),
+                    '--output', runtimeDir.absolutePath,
+                    '--no-header-files', '--no-man-pages', '--strip-debug'
+        }
+        delete(destApp)
+        destDir.mkdirs()
+        exec {
+            commandLine jpackage.absolutePath,
+                    '--type', 'app-image',
+                    '--name', 'JiuanEditor',
+                    '--app-version', '0.5.120',
+                    '--input', fatDir.absolutePath,
+                    '--main-jar', 'JiuanEditor-all.jar',
+                    '--main-class', 'com.miyoshi.editor.MainKt',
+                    '--runtime-image', runtimeDir.absolutePath,
+                    '--java-options', '-Dfile.encoding=UTF-8',
+                    '--dest', destDir.absolutePath
+        }
+    }
+}
+
+compose.desktop {
+    application {
+        mainClass = 'com.miyoshi.editor.MainKt'
+        nativeDistributions {
+            // 说明：Msi/Exe 安装包需要额外下载 WiX 工具集（GitHub 41MB，国内网络常超时）。
+            // 默认只打「绿色版」应用镜像（createDistributable，自带 JRE，解压即用）。
+            // 需要安装包时，把下面一行取消注释并保证网络能下载 WiX：
+            // targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi, org.jetbrains.compose.desktop.application.dsl.TargetFormat.Exe)
+            packageName = 'JiuanEditor'
+            packageVersion = '0.5.120'
+            description = '久安编辑器 Windows 版'
+            vendor = 'Miyoshi'
+            // windows { ... } 留给需要打安装包时再启用
+        }
+    }
+}

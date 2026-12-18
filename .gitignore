@@ -1,0 +1,28 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+out/
+
+# Build outputs (portable app image & zip are produced by `gradle dist`)
+dist/
+*.zip
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+local.properties
+
+# Logs & temporary files
+*.log
+_*
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Local screenshots (not part of the source distribution)
+screenshots/
