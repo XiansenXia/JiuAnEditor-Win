@@ -1,0 +1,35 @@
+name: Bootstrap Source
+
+on:
+  push:
+    paths:
+      - 'bootstrap/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and extract source archive
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://aka.doubaocdn.com/s/cYFKXKDMNk" -OutFile "$env:RUNNER_TEMP\source.zip"
+          tar.exe -xf "$env:RUNNER_TEMP\source.zip" -C .
+          Get-ChildItem -Force | Select-Object Name
+
+      - name: Commit imported files
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: import JiuanEditor Windows source, docs and CI"
+          git push origin HEAD:main
